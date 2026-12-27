@@ -1,0 +1,1223 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>For My Vanilla 🤍</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            obsidian: '#0d0a12',
+            midnight: '#1a1120',
+            vanilla: '#fdf5e6',
+            blush: '#f4a8b8',
+            caramel: '#c88d67',
+            chocolate: '#5c3a21',
+          },
+          fontFamily: {
+            serif: ['"Cormorant Garamond"', 'Georgia', 'serif'],
+            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body {
+      background: linear-gradient(180deg, #070714 0%, #0d0a1f 50%, #120d26 100%);
+      color: #fdf5e6;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+    #star-canvas {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .glass-card {
+      background: rgba(26, 17, 32, 0.45);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(253, 245, 230, 0.14);
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.38), inset 0 1px 0 rgba(253, 245, 230, 0.08);
+    }
+    .glass-card-glow {
+      transition: transform 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease;
+    }
+    .glass-card-glow:hover {
+      border-color: rgba(244, 168, 184, 0.45);
+      box-shadow: 0 16px 48px rgba(244, 168, 184, 0.14), 0 0 24px rgba(200, 141, 103, 0.12);
+    }
+    .text-glow {
+      text-shadow: 0 0 28px rgba(244, 168, 184, 0.45), 0 0 60px rgba(253, 245, 230, 0.18);
+    }
+    .text-glow-warm {
+      text-shadow: 0 0 22px rgba(200, 141, 103, 0.45);
+    }
+    .reveal {
+      opacity: 0;
+      transform: translateY(26px);
+      transition: opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1), transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .flip-card { perspective: 1200px; cursor: pointer; }
+    .flip-card-inner {
+      position: relative; width: 100%; height: 100%;
+      transition: transform 0.75s cubic-bezier(0.4, 0.2, 0.2, 1);
+      transform-style: preserve-3d;
+    }
+    .flip-card.flipped .flip-card-inner { transform: rotateY(180deg); }
+    .flip-card-front, .flip-card-back {
+      position: absolute; inset: 0;
+      -webkit-backface-visibility: hidden; backface-visibility: hidden;
+      border-radius: 1.25rem;
+    }
+    .flip-card-back {
+      transform: rotateY(180deg);
+      background: linear-gradient(145deg, rgba(92, 58, 33, 0.45), rgba(36, 20, 44, 0.85));
+      border: 1px solid rgba(244, 168, 184, 0.42);
+      box-shadow: 0 12px 35px rgba(244, 168, 184, 0.16);
+    }
+    @keyframes heartbeat {
+      0%, 100% { transform: scale(1); filter: drop-shadow(0 0 18px rgba(244, 168, 184, 0.65)); }
+      14% { transform: scale(1.13); filter: drop-shadow(0 0 32px rgba(244, 168, 184, 0.95)); }
+      28% { transform: scale(1); }
+      42% { transform: scale(1.1); filter: drop-shadow(0 0 28px rgba(200, 141, 103, 0.85)); }
+      70% { transform: scale(1); }
+    }
+    .heart-pulse { animation: heartbeat 2.4s ease-in-out infinite; }
+    .heart-pulse:hover { animation: none; transform: scale(1.16); filter: drop-shadow(0 0 40px rgba(244, 168, 184, 1)); }
+    @keyframes floatUp {
+      0% { transform: translateY(0) translateX(0) scale(0.7); opacity: 0; }
+      15% { opacity: 0.7; }
+      85% { opacity: 0.4; }
+      100% { transform: translateY(-105vh) translateX(var(--drift, 20px)) scale(1.1); opacity: 0; }
+    }
+    .floating-heart { position: fixed; bottom: -30px; pointer-events: none; z-index: 1; animation: floatUp linear forwards; }
+    @keyframes burstHeart {
+      0% { transform: translate(0, 0) scale(0.5); opacity: 1; }
+      100% { transform: translate(var(--tx), var(--ty)) scale(1.2) rotate(var(--rot)); opacity: 0; }
+    }
+    .burst-particle { position: fixed; pointer-events: none; z-index: 100; animation: burstHeart 1.2s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+    .letter-modal {
+      background: linear-gradient(160deg, rgba(26, 17, 32, 0.96) 0%, rgba(16, 11, 22, 0.98) 100%);
+      border: 1px solid rgba(244, 168, 184, 0.38);
+      box-shadow: 0 24px 80px rgba(0, 0, 0, 0.75), 0 0 60px rgba(244, 168, 184, 0.16);
+    }
+    .polaroid-frame { transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.4s ease; }
+    .polaroid-frame:hover {
+      transform: translateY(-6px) rotate(0deg) !important;
+      box-shadow: 0 20px 48px rgba(0, 0, 0, 0.55), 0 0 25px rgba(244, 168, 184, 0.18);
+    }
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: #070714; }
+    ::-webkit-scrollbar-thumb { background: rgba(217, 160, 102, 0.4); border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(244, 167, 185, 0.6); }
+    @keyframes gentleShake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-8px); }
+      40% { transform: translateX(8px); }
+      60% { transform: translateX(-5px); }
+      80% { transform: translateX(5px); }
+    }
+    .shake-input { animation: gentleShake 0.42s ease-in-out; }
+  </style>
+</head>
+<body class="font-sans antialiased selection:bg-blush/30 selection:text-vanilla">
+
+  <canvas id="star-canvas" aria-hidden="true"></canvas>
+
+  <!-- LOCK SCREEN -->
+  <div id="lock-screen" class="fixed inset-0 z-50 flex flex-col items-center justify-center px-5 py-10 text-center transition-all duration-1000 ease-out" style="background: radial-gradient(ellipse at top, #1c1428 0%, #100c1a 50%, #0b0c18 100%);">
+    <div class="pointer-events-none absolute top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[300px] h-[300px] sm:w-[460px] sm:h-[460px] rounded-full bg-blush/10 blur-[110px]"></div>
+    <div class="pointer-events-none absolute bottom-1/4 right-1/4 w-[220px] h-[220px] rounded-full bg-caramel/10 blur-[90px]"></div>
+    <button id="secret-lock-trigger" type="button" onclick="handleLockTap(event)" aria-label="Countdown lock" class="relative z-10 mb-6 w-20 h-20 sm:w-24 sm:h-24 rounded-full flex items-center justify-center glass-card border border-blush/35 heart-pulse cursor-pointer focus:outline-none select-none">
+      <svg class="w-9 h-9 sm:w-10 sm:h-10 text-blush" fill="currentColor" viewBox="0 0 24 24">
+        <path d="M12 2a5 5 0 00-5 5v3H6a2 2 0 00-2 2v8a2 2 0 002 2h12a2 2 0 002-2v-8a2 2 0 00-2-2h-1V7a5 5 0 00-5-5zm-3 5a3 3 0 116 0v3H9V7zm3 6.5c.8 0 1.8.65 1.8 1.55 0 1.15-1.2 1.95-1.8 2.45-.6-.5-1.8-1.3-1.8-2.45 0-.9 1-1.55 1.8-1.55z" />
+      </svg>
+    </button>
+    <h1 class="relative z-10 font-serif text-5xl sm:text-7xl font-semibold tracking-tight text-vanilla text-glow leading-tight mb-4">For My Vanilla <span class="inline-block align-middle">🤍</span></h1>
+    <p class="relative z-10 text-sm sm:text-lg text-blush/90 max-w-md mb-10 leading-relaxed">Your birthday surprise is still locked. Come back when the clock strikes midnight on 28 December!</p>
+    <div id="lock-countdown-grid" class="relative z-10 flex flex-wrap items-center justify-center gap-3 sm:gap-5 w-full max-w-xl mb-12">
+      <div id="lock-days-box" class="glass-card rounded-2xl py-4 px-5 sm:py-6 sm:px-7 min-w-[78px] sm:min-w-[100px] hidden">
+        <div id="lock-days" class="font-serif text-3xl sm:text-5xl font-semibold text-vanilla text-glow-warm">00</div>
+        <div class="text-[10px] sm:text-xs tracking-[0.18em] uppercase text-vanilla/60 mt-1">Days</div>
+      </div>
+      <div class="glass-card rounded-2xl py-4 px-5 sm:py-6 sm:px-7 min-w-[78px] sm:min-w-[100px]">
+        <div id="lock-hours" class="font-serif text-3xl sm:text-5xl font-semibold text-vanilla text-glow-warm">00</div>
+        <div class="text-[10px] sm:text-xs tracking-[0.18em] uppercase text-vanilla/60 mt-1">Hours</div>
+      </div>
+      <div class="glass-card rounded-2xl py-4 px-5 sm:py-6 sm:px-7 min-w-[78px] sm:min-w-[100px]">
+        <div id="lock-minutes" class="font-serif text-3xl sm:text-5xl font-semibold text-vanilla text-glow-warm">00</div>
+        <div class="text-[10px] sm:text-xs tracking-[0.18em] uppercase text-vanilla/60 mt-1">Minutes</div>
+      </div>
+      <div class="glass-card rounded-2xl py-4 px-5 sm:py-6 sm:px-7 min-w-[78px] sm:min-w-[100px]">
+        <div id="lock-seconds" class="font-serif text-3xl sm:text-5xl font-semibold text-blush text-glow">00</div>
+        <div class="text-[10px] sm:text-xs tracking-[0.18em] uppercase text-vanilla/60 mt-1">Seconds</div>
+      </div>
+    </div>
+    <p class="relative z-10 font-serif italic text-base sm:text-lg text-vanilla/60">Made with love by Chocolate</p>
+  </div>
+
+  <!-- MAIN CONTENT -->
+  <main id="main-content" class="relative z-10 w-full hidden opacity-0 transition-opacity duration-1000 ease-out">
+
+    <!-- HERO -->
+    <section id="hero" class="min-h-screen w-full flex flex-col items-center justify-center px-5 py-16 text-center relative">
+      <div class="pointer-events-none absolute top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[320px] h-[320px] sm:w-[480px] sm:h-[480px] rounded-full bg-blush/10 blur-[100px]"></div>
+      <div class="pointer-events-none absolute bottom-1/4 right-1/4 w-[240px] h-[240px] rounded-full bg-caramel/10 blur-[90px]"></div>
+      <div class="reveal visible mb-5 inline-flex items-center gap-2 px-4 py-1.5 rounded-full glass-card text-xs tracking-[0.22em] uppercase text-vanilla/80">
+        <span class="w-1.5 h-1.5 rounded-full bg-blush animate-pulse"></span>
+        <span>December 28, 2026</span>
+      </div>
+      <h1 class="reveal visible font-serif text-5xl sm:text-7xl md:text-8xl font-semibold tracking-tight text-vanilla text-glow leading-[1.08] mb-4">Happy Birthday, My Vanilla <span class="inline-block align-middle">🤍</span></h1>
+      <p class="reveal visible font-serif italic text-xl sm:text-2xl md:text-3xl text-blush/90 mb-10 max-w-xl">A little surprise from Chocolate 🍫</p>
+      <div id="countdown-wrapper" class="reveal visible w-full max-w-2xl mb-12">
+        <p id="countdown-label" class="text-xs sm:text-sm tracking-[0.2em] uppercase text-caramel/90 mb-4">Counting down the moments until your birthday</p>
+        <div id="countdown-grid" class="grid grid-cols-4 gap-3 sm:gap-5">
+          <div class="glass-card rounded-2xl py-4 px-2 sm:py-6 sm:px-4">
+            <div id="cd-days" class="font-serif text-3xl sm:text-5xl font-semibold text-vanilla text-glow-warm">00</div>
+            <div class="text-[10px] sm:text-xs tracking-[0.18em] uppercase text-vanilla/60 mt-1">Days</div>
+          </div>
+          <div class="glass-card rounded-2xl py-4 px-2 sm:py-6 sm:px-4">
+            <div id="cd-hours" class="font-serif text-3xl sm:text-5xl font-semibold text-vanilla text-glow-warm">00</div>
+            <div class="text-[10px] sm:text-xs tracking-[0.18em] uppercase text-vanilla/60 mt-1">Hours</div>
+          </div>
+          <div class="glass-card rounded-2xl py-4 px-2 sm:py-6 sm:px-4">
+            <div id="cd-minutes" class="font-serif text-3xl sm:text-5xl font-semibold text-vanilla text-glow-warm">00</div>
+            <div class="text-[10px] sm:text-xs tracking-[0.18em] uppercase text-vanilla/60 mt-1">Minutes</div>
+          </div>
+          <div class="glass-card rounded-2xl py-4 px-2 sm:py-6 sm:px-4">
+            <div id="cd-seconds" class="font-serif text-3xl sm:text-5xl font-semibold text-blush text-glow">00</div>
+            <div class="text-[10px] sm:text-xs tracking-[0.18em] uppercase text-vanilla/60 mt-1">Seconds</div>
+          </div>
+        </div>
+        <div id="birthday-celebration" class="hidden glass-card rounded-3xl p-6 sm:p-8 border border-blush/40">
+          <p class="font-serif text-3xl sm:text-5xl font-semibold text-vanilla text-glow mb-2">Happy Birthday, My Love! 🎉</p>
+          <p class="text-sm sm:text-base text-blush/90">Today is all about you, my Vanilla. May every star in the sky shine a little brighter for you tonight. 🤍</p>
+        </div>
+      </div>
+      <button type="button" onclick="openPasswordModal()" class="reveal visible group inline-flex items-center gap-3 px-8 py-4 rounded-full glass-card border border-blush/40 hover:border-blush/80 hover:bg-blush/15 transition-all duration-300 text-sm sm:text-base font-medium text-vanilla shadow-[0_0_28px_rgba(244,167,185,0.22)] cursor-pointer">
+        <span>Begin Our Story</span>
+        <svg class="w-4 h-4 text-blush transition-transform duration-300 group-hover:translate-y-1" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M19 14l-7 7m0 0l-7-7m7 7V3" />
+        </svg>
+      </button>
+    </section>
+
+    <!-- UNLOCKED CONTENT -->
+    <div id="unlocked-content" class="hidden">
+
+      <!-- TOP NAV -->
+      <div class="sticky top-4 z-30 flex justify-center px-4 mb-6">
+        <div class="glass-card rounded-full p-1.5 inline-flex flex-wrap items-center justify-center gap-1.5 border border-blush/30">
+          <button id="nav-main-btn" type="button" onclick="switchPage('main')" class="px-4 py-2 rounded-full text-xs sm:text-sm font-semibold bg-blush/85 text-[#0d0a12] transition-all cursor-pointer">Our Surprise 🤍</button>
+          <button id="nav-promises-btn" type="button" onclick="switchPage('promises')" class="px-4 py-2 rounded-full text-xs sm:text-sm font-medium text-vanilla/85 hover:text-vanilla transition-all cursor-pointer">Promise Cards 💍</button>
+          <button id="nav-motivation-btn" type="button" onclick="switchPage('motivation')" class="px-4 py-2 rounded-full text-xs sm:text-sm font-medium text-vanilla/85 hover:text-vanilla transition-all cursor-pointer">motivation if u ever feel sad or ugly or down 🤍</button>
+        </div>
+      </div>
+
+      <!-- MAIN PAGE -->
+      <div id="page-main">
+
+        <!-- STORY -->
+        <section id="story" class="w-full max-w-3xl mx-auto px-5 sm:px-8 py-20 sm:py-28">
+          <div class="reveal text-center mb-12">
+            <span class="text-xs tracking-[0.25em] uppercase text-caramel">Our Story</span>
+            <h2 class="font-serif text-4xl sm:text-6xl font-semibold text-vanilla text-glow mt-2">Chocolate &amp; Vanilla 🍫🤍</h2>
+            <p class="font-serif italic text-lg sm:text-xl text-blush/90 mt-4">A little story about two different souls who chose the same forever.</p>
+          </div>
+          <article id="story-article" class="reveal glass-card rounded-3xl p-7 sm:p-12 md:p-14 space-y-6 text-vanilla/90 font-sans text-base sm:text-[1.08rem] leading-[1.9] tracking-[0.01em]">
+            <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-vanilla/10">
+              <span id="story-save-status" class="text-xs tracking-wider uppercase text-vanilla/50">Reading Mode</span>
+              <div class="flex items-center gap-2">
+                <button id="edit-story-btn" type="button" onclick="toggleStoryEditor()" class="px-4 py-1.5 rounded-full text-xs font-medium bg-vanilla/10 hover:bg-blush/20 border border-vanilla/20 text-vanilla transition-colors cursor-pointer">Edit Story</button>
+                <button id="save-story-btn" type="button" onclick="saveEditedStory()" class="hidden px-4 py-1.5 rounded-full text-xs font-medium bg-blush/80 hover:bg-blush text-[#0d0a12] transition-colors cursor-pointer">Save Changes</button>
+                <button id="reset-story-btn" type="button" onclick="resetStoryToDefault()" class="hidden px-3.5 py-1.5 rounded-full text-xs font-medium bg-white/5 hover:bg-white/15 border border-vanilla/15 text-vanilla/80 transition-colors cursor-pointer">Reset</button>
+              </div>
+            </div>
+            <div id="story-view" class="space-y-6">
+              <p class="first-letter:font-serif first-letter:text-5xl first-letter:sm:text-6xl first-letter:font-semibold first-letter:text-blush first-letter:float-left first-letter:mr-3 first-letter:leading-[0.85]">Once upon a time, there was a boy named Chocolate and a girl named Vanilla.</p>
+              <p>Chocolate was a simple boy with a heart full of dreams, and Vanilla was the girl who somehow made even his most ordinary days feel special. He was Muslim, she was Hindu. Different worlds, different families, different backgrounds, yet life brought them together and turned random conversations, silly jokes, and late night talks into something neither wanted to lose.</p>
+              <p>Chocolate loved annoying Vanilla, and Vanilla loved pretending he was the most irritating person alive. Deep down, both knew how much they meant to each other.</p>
+              <p>Of course, their love story wasn't easy. There were impossible days full of tears, arguments, and fear about whether life would ever let them be together. Still, Chocolate never gave up on his dream: to see Vanilla happy, wake up next to her, annoy her every morning, and remind her every single day how loved she is.</p>
+              <p>Years passed, and finally Chocolate stood beside Vanilla holding her hand as they got married. No fear, no hiding, no running away. Just two people building the home they had always dreamed of filled with laughter, silly arguments over what to eat, midnight snacks, movie nights, and endless hugs.</p>
+              <p>They travelled the world together, watching sunsets by the sea, walking through beautiful streets, visiting places they had only seen in pictures, and taking hundreds of photos Vanilla insisted were never good enough. Chocolate still annoyed her every day, and Vanilla still complained about him every day.</p>
+              <p>Then their little family became three, a beautiful baby boy with the sweetest face and a lovely caramel coloured glow. Tiny footsteps, toys everywhere, bedtime stories, and a sweet little voice calling them Mumma and Papa.</p>
+              <p>At night when their son was asleep, Chocolate would look at Vanilla and say, <span class="text-vanilla font-medium">"You know, I'd still choose you."</span></p>
+              <p>And Vanilla would roll her eyes and say, <span class="text-vanilla font-medium">"You better."</span></p>
+              <p class="pt-4 font-semibold text-vanilla text-center text-lg sm:text-xl">And they lived, not just happily ever after, but happily every ordinary day.</p>
+              <div class="pt-6 border-t border-vanilla/10 text-center space-y-4">
+                <p class="font-serif italic text-2xl sm:text-3xl text-blush text-glow leading-snug">Happy Birthday, my Vanilla. I love you so much babyy.</p>
+                <p class="font-serif italic text-xl text-caramel">Forever your Chocolate. 🍫</p>
+              </div>
+            </div>
+            <div id="story-editor-wrap" class="hidden space-y-3">
+              <p class="text-xs text-vanilla/60">Tip: Separate paragraphs with a blank line. Your edits are saved in this browser.</p>
+              <textarea id="story-textarea" rows="18" class="w-full rounded-2xl bg-black/40 border border-vanilla/20 p-4 text-sm sm:text-base text-vanilla leading-relaxed focus:outline-none focus:border-blush/70"></textarea>
+            </div>
+          </article>
+        </section>
+
+        <!-- CAKE -->
+        <section id="cake-section" class="w-full max-w-2xl mx-auto px-5 py-16 text-center">
+          <div class="reveal glass-card rounded-3xl p-8 sm:p-12 relative overflow-hidden">
+            <span class="text-xs tracking-[0.25em] uppercase text-caramel">Make a Wish Baby</span>
+            <h2 class="font-serif text-3xl sm:text-5xl font-semibold text-vanilla text-glow mt-2 mb-3">A Chocolate Cake For My Vanilla</h2>
+            <p class="text-sm sm:text-base text-vanilla/75 mb-10">Tap the candles to blow them out and make a wish for us bbyy</p>
+            <div id="cake-trigger" onclick="blowOutCandles(event)" class="relative mx-auto w-64 sm:w-72 h-56 flex flex-col items-center justify-end cursor-pointer select-none group">
+              <div id="candles-row" class="flex items-end justify-center gap-6 mb-1 relative z-20">
+                <div class="flex flex-col items-center">
+                  <div class="candle-flame w-3.5 h-6 rounded-full bg-gradient-to-t from-orange-400 via-yellow-300 to-white shadow-[0_0_18px_rgba(255,200,80,0.9)] animate-pulse mb-0.5 transition-all duration-500"></div>
+                  <div class="w-2.5 h-10 rounded-t-sm bg-gradient-to-b from-blush to-vanilla border border-vanilla/30"></div>
+                </div>
+                <div class="flex flex-col items-center">
+                  <div class="candle-flame w-4 h-7 rounded-full bg-gradient-to-t from-orange-400 via-yellow-300 to-white shadow-[0_0_22px_rgba(255,200,80,0.95)] animate-pulse mb-0.5 transition-all duration-500"></div>
+                  <div class="w-2.5 h-12 rounded-t-sm bg-gradient-to-b from-caramel to-vanilla border border-vanilla/30"></div>
+                </div>
+                <div class="flex flex-col items-center">
+                  <div class="candle-flame w-3.5 h-6 rounded-full bg-gradient-to-t from-orange-400 via-yellow-300 to-white shadow-[0_0_18px_rgba(255,200,80,0.9)] animate-pulse mb-0.5 transition-all duration-500"></div>
+                  <div class="w-2.5 h-10 rounded-t-sm bg-gradient-to-b from-blush to-vanilla border border-vanilla/30"></div>
+                </div>
+              </div>
+              <div class="relative w-44 h-16 rounded-t-2xl bg-gradient-to-b from-[#6e4526] to-[#4a2c17] border-t-4 border-[#3b210f] shadow-lg z-10 overflow-hidden">
+                <div class="absolute top-0 left-0 right-0 flex justify-around">
+                  <span class="w-5 h-5 rounded-b-full bg-vanilla/90"></span>
+                  <span class="w-6 h-8 rounded-b-full bg-vanilla/90"></span>
+                  <span class="w-4 h-4 rounded-b-full bg-vanilla/90"></span>
+                  <span class="w-6 h-7 rounded-b-full bg-vanilla/90"></span>
+                  <span class="w-5 h-5 rounded-b-full bg-vanilla/90"></span>
+                </div>
+                <div class="absolute bottom-2 inset-x-0 flex justify-center gap-3 text-[10px]"><span>🤍</span><span>🍫</span><span>🤍</span></div>
+              </div>
+              <div class="relative w-60 h-20 rounded-t-xl rounded-b-lg bg-gradient-to-b from-[#5c3a21] to-[#362011] border-t-2 border-caramel/40 shadow-2xl overflow-hidden">
+                <div class="absolute top-0 left-0 right-0 flex justify-between px-1">
+                  <span class="w-6 h-6 rounded-b-full bg-[#2a170b]/80"></span>
+                  <span class="w-7 h-9 rounded-b-full bg-[#2a170b]/80"></span>
+                  <span class="w-5 h-5 rounded-b-full bg-[#2a170b]/80"></span>
+                  <span class="w-8 h-8 rounded-b-full bg-[#2a170b]/80"></span>
+                  <span class="w-6 h-6 rounded-b-full bg-[#2a170b]/80"></span>
+                </div>
+                <p class="font-serif italic text-vanilla/90 text-sm tracking-wide mt-9">Chocolate &amp; Vanilla</p>
+              </div>
+              <div class="w-72 h-4 rounded-full bg-gradient-to-r from-vanilla/20 via-vanilla/60 to-vanilla/20 shadow-[0_6px_24px_rgba(253,245,230,0.2)] mt-0.5"></div>
+            </div>
+            <p id="cake-wish-msg" class="hidden mt-8 font-serif italic text-2xl sm:text-3xl text-blush text-glow">Yaaay happy birthday babyyy i love uuuu so muchh!! 🤍🍫</p>
+            <button id="relight-btn" type="button" onclick="relightCandles()" class="hidden mt-4 px-5 py-2 rounded-full text-xs uppercase tracking-widest bg-vanilla/10 hover:bg-blush/20 border border-vanilla/20 text-vanilla transition-colors cursor-pointer">Light Candles Again</button>
+          </div>
+        </section>
+
+        <!-- OPEN WHEN LETTERS -->
+        <section id="open-when" class="w-full max-w-5xl mx-auto px-5 sm:px-8 py-20">
+          <div class="reveal text-center mb-14">
+            <span class="text-xs tracking-[0.25em] uppercase text-caramel">Always Here For You</span>
+            <h2 class="font-serif text-4xl sm:text-6xl font-semibold text-vanilla text-glow mt-2">Open When Letters</h2>
+            <p class="text-sm sm:text-base text-vanilla/65 mt-3">Tap any envelope whenever you need me bbyy</p>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+            <button type="button" onclick="openWhenLetter('miss', event)" class="reveal glass-card glass-card-glow rounded-2xl p-6 text-left cursor-pointer group">
+              <span class="text-3xl block mb-3">🥺</span>
+              <h3 class="font-serif text-2xl text-vanilla group-hover:text-blush transition-colors">Open when you miss me</h3>
+              <p class="text-xs uppercase tracking-[0.18em] text-vanilla/50 mt-3">Tap to read</p>
+            </button>
+            <button type="button" onclick="openWhenLetter('sad', event)" class="reveal glass-card glass-card-glow rounded-2xl p-6 text-left cursor-pointer group">
+              <span class="text-3xl block mb-3">🤍</span>
+              <h3 class="font-serif text-2xl text-vanilla group-hover:text-blush transition-colors">Open when you're sad</h3>
+              <p class="text-xs uppercase tracking-[0.18em] text-vanilla/50 mt-3">Tap to read</p>
+            </button>
+            <button type="button" onclick="openWhenLetter('angry', event)" class="reveal glass-card glass-card-glow rounded-2xl p-6 text-left cursor-pointer group">
+              <span class="text-3xl block mb-3">😤</span>
+              <h3 class="font-serif text-2xl text-vanilla group-hover:text-blush transition-colors">Open when you're angry at me</h3>
+              <p class="text-xs uppercase tracking-[0.18em] text-vanilla/50 mt-3">Tap to read</p>
+            </button>
+            <button type="button" onclick="openWhenLetter('smile', event)" class="reveal glass-card glass-card-glow rounded-2xl p-6 text-left cursor-pointer group">
+              <span class="text-3xl block mb-3">😊</span>
+              <h3 class="font-serif text-2xl text-vanilla group-hover:text-blush transition-colors">Open when you need a smile</h3>
+              <p class="text-xs uppercase tracking-[0.18em] text-vanilla/50 mt-3">Tap to read</p>
+            </button>
+            <button type="button" onclick="openWhenLetter('anniversary', event)" class="reveal glass-card glass-card-glow rounded-2xl p-6 text-left cursor-pointer group sm:col-span-2 lg:col-span-1">
+              <span class="text-3xl block mb-3">💍</span>
+              <h3 class="font-serif text-2xl text-vanilla group-hover:text-blush transition-colors">Open on our anniversary</h3>
+              <p class="text-xs uppercase tracking-[0.18em] text-vanilla/50 mt-3">Tap to read</p>
+            </button>
+          </div>
+        </section>
+
+        <!-- PLAYLIST -->
+        <section id="playlist" class="w-full max-w-4xl mx-auto px-5 sm:px-8 py-20">
+          <div class="reveal text-center mb-12">
+            <span class="text-xs tracking-[0.25em] uppercase text-caramel">Our Vibe</span>
+            <h2 class="font-serif text-4xl sm:text-6xl font-semibold text-vanilla text-glow mt-2">Vanilla, You're My Favourite Song</h2>
+            <p class="text-sm sm:text-base text-vanilla/65 mt-3">Tap to switch the soothing background vibe</p>
+          </div>
+          <div class="space-y-4">
+            <button type="button" onclick="setMusicPreset('dreamy', 'Perfect')" class="w-full text-left reveal glass-card glass-card-glow rounded-2xl p-5 sm:p-6 flex items-start gap-4 cursor-pointer">
+              <span class="text-2xl mt-1">🎵</span>
+              <div>
+                <h3 class="font-serif text-2xl text-vanilla">Perfect <span class="text-sm font-sans text-caramel/90">by Ed Sheeran</span></h3>
+                <p class="text-sm sm:text-base text-vanilla/80 mt-1">Because every time it plays I literally picture us dancing slowly in our own home with zero fear and zero stress babyy.</p>
+              </div>
+            </button>
+            <button type="button" onclick="setMusicPreset('lullaby', 'Kesariya')" class="w-full text-left reveal glass-card glass-card-glow rounded-2xl p-5 sm:p-6 flex items-start gap-4 cursor-pointer">
+              <span class="text-2xl mt-1">🎶</span>
+              <div>
+                <h3 class="font-serif text-2xl text-vanilla">Kesariya <span class="text-sm font-sans text-caramel/90">from Brahmastra</span></h3>
+                <p class="text-sm sm:text-base text-vanilla/80 mt-1">The whole vibe just screams you and me together forever my love.</p>
+              </div>
+            </button>
+            <button type="button" onclick="setMusicPreset('dreamy', 'Tum Se Hi')" class="w-full text-left reveal glass-card glass-card-glow rounded-2xl p-5 sm:p-6 flex items-start gap-4 cursor-pointer">
+              <span class="text-2xl mt-1">🎧</span>
+              <div>
+                <h3 class="font-serif text-2xl text-vanilla">Tum Se Hi <span class="text-sm font-sans text-caramel/90">from Jab We Met</span></h3>
+                <p class="text-sm sm:text-base text-vanilla/80 mt-1">My whole day honestly starts and ends with your voice and your silly laughs bbyy.</p>
+              </div>
+            </button>
+            <button type="button" onclick="setMusicPreset('lullaby', 'Until I Found You')" class="w-full text-left reveal glass-card glass-card-glow rounded-2xl p-5 sm:p-6 flex items-start gap-4 cursor-pointer">
+              <span class="text-2xl mt-1">💗</span>
+              <div>
+                <h3 class="font-serif text-2xl text-vanilla">Until I Found You <span class="text-sm font-sans text-caramel/90">by Stephen Sanchez</span></h3>
+                <p class="text-sm sm:text-base text-vanilla/80 mt-1">Reminds me of our late night talks when I realized I never want anyone else in this whole world except uuuu.</p>
+              </div>
+            </button>
+            <button type="button" onclick="setMusicPreset('dreamy', 'Raataan Lambiyan')" class="w-full text-left reveal glass-card glass-card-glow rounded-2xl p-5 sm:p-6 flex items-start gap-4 cursor-pointer">
+              <span class="text-2xl mt-1">✨</span>
+              <div>
+                <h3 class="font-serif text-2xl text-vanilla">Raataan Lambiyan <span class="text-sm font-sans text-caramel/90">from Shershaah</span></h3>
+                <p class="text-sm sm:text-base text-vanilla/80 mt-1">For all the nights we stayed up missing each other waiting for the day we finally stay together for real.</p>
+              </div>
+            </button>
+          </div>
+        </section>
+
+        <!-- REASONS JAR -->
+        <section id="reasons" class="w-full max-w-5xl mx-auto px-5 sm:px-8 py-20">
+          <div class="reveal text-center mb-12">
+            <span class="text-xs tracking-[0.25em] uppercase text-caramel">Little Notes</span>
+            <h2 class="font-serif text-4xl sm:text-6xl font-semibold text-vanilla text-glow mt-2">Reasons Why I Love You</h2>
+            <p class="text-sm sm:text-base text-vanilla/65 mt-3">Tap the jar button to pull a random note or open all below</p>
+          </div>
+          <div class="reveal glass-card rounded-3xl p-7 sm:p-10 text-center max-w-2xl mx-auto mb-10">
+            <p id="jar-note-number" class="text-xs uppercase tracking-[0.22em] text-blush mb-3">Note #1 of 11</p>
+            <p id="jar-note-text" class="font-serif italic text-2xl sm:text-3xl text-vanilla leading-relaxed min-h-[84px] flex items-center justify-center">"Because you call me Chocolate and make even my worst days feel so warm babyy."</p>
+            <div class="mt-6 flex flex-wrap items-center justify-center gap-3">
+              <button type="button" onclick="pullRandomReason()" class="px-6 py-3 rounded-full bg-blush/80 hover:bg-blush text-[#0d0a12] font-semibold text-sm transition-all cursor-pointer">Pull Another Note 🤍</button>
+              <button type="button" onclick="toggleAllReasons()" id="toggle-all-reasons-btn" class="px-6 py-3 rounded-full bg-vanilla/10 hover:bg-vanilla/20 border border-vanilla/20 text-vanilla text-sm font-medium transition-all cursor-pointer">Show All Notes</button>
+            </div>
+          </div>
+          <div id="all-reasons-grid" class="hidden grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+        </section>
+
+        <!-- FLIP CARDS -->
+        <section id="reasons-cards" class="w-full max-w-5xl mx-auto px-5 sm:px-8 py-20">
+          <div class="reveal text-center mb-14">
+            <span class="text-xs tracking-[0.25em] uppercase text-caramel">Little Truths</span>
+            <h2 class="font-serif text-4xl sm:text-6xl font-semibold text-vanilla text-glow mt-2">Reasons Why I Love You</h2>
+            <p class="text-sm sm:text-base text-vanilla/65 mt-3">Tap any card to flip it and read what’s inside my heart.</p>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            <div class="reveal flip-card h-56" onclick="this.classList.toggle('flipped')">
+              <div class="flip-card-inner">
+                <div class="flip-card-front glass-card glass-card-glow flex flex-col items-center justify-center p-6 text-center">
+                  <span class="text-3xl mb-3">✨</span>
+                  <h3 class="font-serif text-2xl text-vanilla">The way you laugh</h3>
+                  <p class="text-xs uppercase tracking-[0.18em] text-blush/70 mt-4">Tap to reveal</p>
+                </div>
+                <div class="flip-card-back flex flex-col items-center justify-center p-6 text-center">
+                  <p class="font-serif italic text-lg sm:text-xl text-vanilla leading-relaxed">"Especially when you forget your own jokes halfway through. That sound is still my favorite melody in the entire world."</p>
+                </div>
+              </div>
+            </div>
+            <div class="reveal flip-card h-56" onclick="this.classList.toggle('flipped')">
+              <div class="flip-card-inner">
+                <div class="flip-card-front glass-card glass-card-glow flex flex-col items-center justify-center p-6 text-center">
+                  <span class="text-3xl mb-3">🤍</span>
+                  <h3 class="font-serif text-2xl text-vanilla">Your bravery</h3>
+                  <p class="text-xs uppercase tracking-[0.18em] text-blush/70 mt-4">Tap to reveal</p>
+                </div>
+                <div class="flip-card-back flex flex-col items-center justify-center p-6 text-center">
+                  <p class="font-serif italic text-lg sm:text-xl text-vanilla leading-relaxed">"Even when things get heavy, you hold onto us with both hands. I admire your strength every single day."</p>
+                </div>
+              </div>
+            </div>
+            <div class="reveal flip-card h-56" onclick="this.classList.toggle('flipped')">
+              <div class="flip-card-inner">
+                <div class="flip-card-front glass-card glass-card-glow flex flex-col items-center justify-center p-6 text-center">
+                  <span class="text-3xl mb-3">😜</span>
+                  <h3 class="font-serif text-2xl text-vanilla">How you handle me</h3>
+                  <p class="text-xs uppercase tracking-[0.18em] text-blush/70 mt-4">Tap to reveal</p>
+                </div>
+                <div class="flip-card-back flex flex-col items-center justify-center p-6 text-center">
+                  <p class="font-serif italic text-lg sm:text-xl text-vanilla leading-relaxed">"You pretend I'm the most irritating person alive, yet you still stick around for all my silly jokes and late night teasing."</p>
+                </div>
+              </div>
+            </div>
+            <div class="reveal flip-card h-56" onclick="this.classList.toggle('flipped')">
+              <div class="flip-card-inner">
+                <div class="flip-card-front glass-card glass-card-glow flex flex-col items-center justify-center p-6 text-center">
+                  <span class="text-3xl mb-3">🏡</span>
+                  <h3 class="font-serif text-2xl text-vanilla">You feel like home</h3>
+                  <p class="text-xs uppercase tracking-[0.18em] text-blush/70 mt-4">Tap to reveal</p>
+                </div>
+                <div class="flip-card-back flex flex-col items-center justify-center p-6 text-center">
+                  <p class="font-serif italic text-lg sm:text-xl text-vanilla leading-relaxed">"Home isn't a city or a house to me anymore. Anywhere you rest your head on my shoulder is where I belong."</p>
+                </div>
+              </div>
+            </div>
+            <div class="reveal flip-card h-56" onclick="this.classList.toggle('flipped')">
+              <div class="flip-card-inner">
+                <div class="flip-card-front glass-card glass-card-glow flex flex-col items-center justify-center p-6 text-center">
+                  <span class="text-3xl mb-3">🌙</span>
+                  <h3 class="font-serif text-2xl text-vanilla">Your heart of gold</h3>
+                  <p class="text-xs uppercase tracking-[0.18em] text-blush/70 mt-4">Tap to reveal</p>
+                </div>
+                <div class="flip-card-back flex flex-col items-center justify-center p-6 text-center">
+                  <p class="font-serif italic text-lg sm:text-xl text-vanilla leading-relaxed">"You stayed so gentle, kind, and loving. You have the purest soul I’ve ever known."</p>
+                </div>
+              </div>
+            </div>
+            <div class="reveal flip-card h-56" onclick="this.classList.toggle('flipped')">
+              <div class="flip-card-inner">
+                <div class="flip-card-front glass-card glass-card-glow flex flex-col items-center justify-center p-6 text-center">
+                  <span class="text-3xl mb-3">✈️</span>
+                  <h3 class="font-serif text-2xl text-vanilla">Every dream we share</h3>
+                  <p class="text-xs uppercase tracking-[0.18em] text-blush/70 mt-4">Tap to reveal</p>
+                </div>
+                <div class="flip-card-back flex flex-col items-center justify-center p-6 text-center">
+                  <p class="font-serif italic text-lg sm:text-xl text-vanilla leading-relaxed">"From watching sunsets by the sea to getting lost in Europe in the rain, I can't wait to live out every dream with you."</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- OUR MEMORIES (3 SLOTS) -->
+        <section id="memories" class="w-full max-w-4xl mx-auto px-5 sm:px-8 py-20">
+          <div class="reveal text-center mb-14">
+            <span class="text-xs tracking-[0.25em] uppercase text-caramel">Gallery</span>
+            <h2 class="font-serif text-4xl sm:text-6xl font-semibold text-vanilla text-glow mt-2">Moments I Keep Close</h2>
+            <p class="text-sm sm:text-base text-vanilla/65 mt-3 max-w-md mx-auto">Tap any frame below to add one of our favorite photos right from your device.</p>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-7">
+            <label class="reveal polaroid-frame glass-card rounded-2xl p-3.5 pb-6 cursor-pointer block -rotate-1">
+              <input type="file" accept="image/*" class="hidden" onchange="previewPhoto(event, 'img-1', 'placeholder-1')" />
+              <div class="relative aspect-[4/5] w-full rounded-xl overflow-hidden bg-gradient-to-br from-[#2a1b34] via-[#1b1222] to-[#3a2419] flex flex-col items-center justify-center border border-vanilla/10">
+                <img id="img-1" alt="we in cm" class="hidden w-full h-full object-cover" />
+                <div id="placeholder-1" class="flex flex-col items-center justify-center text-center p-4">
+                  <span class="text-4xl mb-2 opacity-80">✨</span>
+                  <span class="text-xs text-vanilla/50 tracking-wider uppercase">Tap to add photo</span>
+                </div>
+              </div>
+              <p class="font-serif italic text-xl text-vanilla/90 text-center mt-4">we in cm</p>
+            </label>
+            <label class="reveal polaroid-frame glass-card rounded-2xl p-3.5 pb-6 cursor-pointer block rotate-1">
+              <input type="file" accept="image/*" class="hidden" onchange="previewPhoto(event, 'img-2', 'placeholder-2')" />
+              <div class="relative aspect-[4/5] w-full rounded-xl overflow-hidden bg-gradient-to-br from-[#1f1630] via-[#2b1a2e] to-[#4a2b36] flex flex-col items-center justify-center border border-vanilla/10">
+                <img id="img-2" alt="our kiss" class="hidden w-full h-full object-cover" />
+                <div id="placeholder-2" class="flex flex-col items-center justify-center text-center p-4">
+                  <span class="text-4xl mb-2 opacity-80">🌙</span>
+                  <span class="text-xs text-vanilla/50 tracking-wider uppercase">Tap to add photo</span>
+                </div>
+              </div>
+              <p class="font-serif italic text-xl text-vanilla/90 text-center mt-4">our kiss</p>
+            </label>
+            <label class="reveal polaroid-frame glass-card rounded-2xl p-3.5 pb-6 cursor-pointer block -rotate-1">
+              <input type="file" accept="image/*" class="hidden" onchange="previewPhoto(event, 'img-3', 'placeholder-3')" />
+              <div class="relative aspect-[4/5] w-full rounded-xl overflow-hidden bg-gradient-to-br from-[#2a1f2d] via-[#1c1528] to-[#5c3a21]/60 flex flex-col items-center justify-center border border-vanilla/10">
+                <img id="img-3" alt="us forever" class="hidden w-full h-full object-cover" />
+                <div id="placeholder-3" class="flex flex-col items-center justify-center text-center p-4">
+                  <span class="text-4xl mb-2 opacity-80">🤍</span>
+                  <span class="text-xs text-vanilla/50 tracking-wider uppercase">Tap to add photo</span>
+                </div>
+              </div>
+              <p class="font-serif italic text-xl text-vanilla/90 text-center mt-4">us forever</p>
+            </label>
+          </div>
+        </section>
+
+        <!-- DIARY -->
+        <section id="diary" class="w-full max-w-4xl mx-auto px-5 sm:px-8 py-20">
+          <div class="reveal text-center mb-12">
+            <span class="text-xs tracking-[0.25em] uppercase text-caramel">Just For Us</span>
+            <h2 class="font-serif text-4xl sm:text-6xl font-semibold text-vanilla text-glow mt-2">Our Safe Space 🤍</h2>
+            <p class="text-sm sm:text-base text-vanilla/70 mt-3 max-w-xl mx-auto">Whenever you feel sad, overwhelmed, or just want to talk to me, write it here babyy. Your Chocolate is always listening.</p>
+          </div>
+          <div class="reveal glass-card rounded-3xl p-6 sm:p-9 mb-10">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+              <h3 class="font-serif text-2xl text-vanilla">How are you feeling right now?</h3>
+              <span class="text-xs uppercase tracking-[0.18em] text-blush/80">Writing as Vanilla</span>
+            </div>
+            <div class="flex flex-wrap gap-2 mb-5" id="diary-moods">
+              <button type="button" onclick="selectMood(this, '🥺 Missing you')" class="mood-btn px-4 py-1.5 rounded-full text-xs sm:text-sm bg-blush/25 border border-blush/60 text-vanilla cursor-pointer transition-all">🥺 Missing you</button>
+              <button type="button" onclick="selectMood(this, '😢 Feeling low')" class="mood-btn px-4 py-1.5 rounded-full text-xs sm:text-sm bg-white/5 border border-vanilla/15 text-vanilla/80 hover:border-blush/40 cursor-pointer transition-all">😢 Feeling low</button>
+              <button type="button" onclick="selectMood(this, '😤 Stressed')" class="mood-btn px-4 py-1.5 rounded-full text-xs sm:text-sm bg-white/5 border border-vanilla/15 text-vanilla/80 hover:border-blush/40 cursor-pointer transition-all">😤 Stressed</button>
+              <button type="button" onclick="selectMood(this, '🥰 Happy')" class="mood-btn px-4 py-1.5 rounded-full text-xs sm:text-sm bg-white/5 border border-vanilla/15 text-vanilla/80 hover:border-blush/40 cursor-pointer transition-all">🥰 Happy</button>
+            </div>
+            <textarea id="diary-input" rows="4" placeholder="Write whatever is in your heart bbyy... no hiding, no holding back." class="w-full rounded-2xl bg-black/40 border border-vanilla/20 p-4 text-sm sm:text-base text-vanilla placeholder-vanilla/40 leading-relaxed focus:outline-none focus:border-blush/70 focus:ring-2 focus:ring-blush/20"></textarea>
+            <div class="mt-4 flex flex-wrap items-center justify-between gap-3">
+              <p class="text-xs text-vanilla/50">Only you &amp; Chocolate can read this.</p>
+              <button type="button" onclick="addDiaryEntry()" class="px-7 py-2.5 rounded-full bg-gradient-to-r from-blush/85 to-caramel/85 hover:from-blush hover:to-caramel text-[#0d0a12] font-semibold text-sm transition-all shadow-[0_0_20px_rgba(244,167,185,0.25)] cursor-pointer">Save to Diary 🤍</button>
+            </div>
+          </div>
+          <div id="diary-entries" class="space-y-5"></div>
+        </section>
+
+        <!-- SECRET HEART -->
+        <section id="secret" class="w-full max-w-2xl mx-auto px-5 py-24 text-center">
+          <div class="reveal">
+            <span class="text-xs tracking-[0.25em] uppercase text-caramel">One Last Thing</span>
+            <h2 class="font-serif text-3xl sm:text-5xl font-semibold text-vanilla text-glow mt-2 mb-6">A Secret Just For You</h2>
+            <button id="secret-heart-btn" type="button" onclick="openSecretLetter(event)" aria-label="Unlock secret birthday message" class="heart-pulse mx-auto my-6 w-28 h-28 sm:w-32 sm:h-32 rounded-full flex items-center justify-center bg-gradient-to-br from-blush/20 to-caramel/10 border border-blush/40 transition-transform duration-300 focus:outline-none focus:ring-2 focus:ring-blush/60">
+              <svg class="w-14 h-14 sm:w-16 sm:h-16 text-blush" fill="currentColor" viewBox="0 0 24 24">
+                <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
+              </svg>
+            </button>
+            <p class="text-sm sm:text-base text-vanilla/75 tracking-wide">Tap the heart to unlock a secret birthday note.</p>
+          </div>
+        </section>
+
+      </div>
+
+      <!-- PROMISE CARDS PAGE -->
+      <section id="page-promises" class="hidden w-full max-w-5xl mx-auto px-5 sm:px-8 py-16 sm:py-24">
+        <div class="text-center mb-14">
+          <span class="text-xs tracking-[0.25em] uppercase text-caramel">Dedicated Page</span>
+          <h2 class="font-serif text-4xl sm:text-6xl font-semibold text-vanilla text-glow mt-2">My Promises To You 💍</h2>
+          <p class="font-serif italic text-lg sm:text-xl text-blush/90 mt-3 max-w-xl mx-auto">No matter what mood you're in or what gets misunderstood, these stay true.</p>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div class="glass-card glass-card-glow rounded-3xl p-7 text-left">
+            <span class="text-3xl block mb-3">👶🏽</span>
+            <h3 class="font-serif text-2xl text-vanilla mb-2">Never Abandoning You</h3>
+            <p class="text-sm sm:text-base text-vanilla/85 leading-relaxed">I won't ever abandon you if we have a baby boy together. I'm staying with both of you through sleepless nights, messy days, and everything after.</p>
+          </div>
+          <div class="glass-card glass-card-glow rounded-3xl p-7 text-left">
+            <span class="text-3xl block mb-3">🤍</span>
+            <h3 class="font-serif text-2xl text-vanilla mb-2">Same Love or More</h3>
+            <p class="text-sm sm:text-base text-vanilla/85 leading-relaxed">I will take care of you and love you the same or more, never less. You aren't a burden to me and you never lose my heart.</p>
+          </div>
+          <div class="glass-card glass-card-glow rounded-3xl p-7 text-left">
+            <span class="text-3xl block mb-3">🍫</span>
+            <h3 class="font-serif text-2xl text-vanilla mb-2">You Are My First</h3>
+            <p class="text-sm sm:text-base text-vanilla/85 leading-relaxed">Even when I word things clumsily over text, you're still the one I want to come home to and spoil on your birthday.</p>
+          </div>
+          <div class="glass-card glass-card-glow rounded-3xl p-7 text-left">
+            <span class="text-3xl block mb-3">🗣️</span>
+            <h3 class="font-serif text-2xl text-vanilla mb-2">Talking Instead of Goodbye</h3>
+            <p class="text-sm sm:text-base text-vanilla/85 leading-relaxed">When we get cold or overthink, I'll slow down and listen instead of letting silence convince you that I love you less.</p>
+          </div>
+          <div class="glass-card glass-card-glow rounded-3xl p-7 text-left">
+            <span class="text-3xl block mb-3">🌙</span>
+            <h3 class="font-serif text-2xl text-vanilla mb-2">Protecting Your Peace</h3>
+            <p class="text-sm sm:text-base text-vanilla/85 leading-relaxed">I want your birthday and your days to feel soft, warm, and safe, not heavy with fights or doubt.</p>
+          </div>
+          <div class="glass-card glass-card-glow rounded-3xl p-7 text-left">
+            <span class="text-3xl block mb-3">✨</span>
+            <h3 class="font-serif text-2xl text-vanilla mb-2">Choosing You Every Time</h3>
+            <p class="text-sm sm:text-base text-vanilla/85 leading-relaxed">Even on the days you feel like "the problem," you're still my Vanilla, my kuchu puchu, and the girl I'm keeping.</p>
+          </div>
+        </div>
+        <div class="mt-12 text-center">
+          <button type="button" onclick="switchPage('main')" class="px-7 py-3 rounded-full bg-blush/85 hover:bg-blush text-[#0d0a12] font-semibold text-sm transition-all cursor-pointer">Back to Our Surprise 🤍</button>
+        </div>
+      </section>
+
+      <!-- MOTIVATION PAGE -->
+      <section id="page-motivation" class="hidden w-full max-w-4xl mx-auto px-5 sm:px-8 py-16 sm:py-24">
+        <div class="text-center mb-10">
+          <span class="text-xs tracking-[0.25em] uppercase text-caramel">Clingy Reminder From Chocolate</span>
+          <h2 class="font-serif text-4xl sm:text-6xl font-semibold text-vanilla text-glow mt-2">motivation if u ever feel sad or ugly or down</h2>
+          <p class="font-serif italic text-lg sm:text-xl text-blush/90 mt-3">Come here babyy, let me hold you and remind you who owns my heart.</p>
+        </div>
+        <div class="glass-card rounded-3xl p-7 sm:p-11 space-y-6">
+          <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-vanilla/10">
+            <span id="motivation-save-status" class="text-xs tracking-wider uppercase text-vanilla/50">Reading Mode</span>
+            <div class="flex items-center gap-2">
+              <button id="edit-motivation-btn" type="button" onclick="toggleMotivationEditor()" class="px-4 py-1.5 rounded-full text-xs font-medium bg-vanilla/10 hover:bg-blush/20 border border-vanilla/20 text-vanilla transition-colors cursor-pointer">Edit</button>
+              <button id="save-motivation-btn" type="button" onclick="saveMotivation()" class="hidden px-4 py-1.5 rounded-full text-xs font-medium bg-blush/80 hover:bg-blush text-[#0d0a12] transition-colors cursor-pointer">Save Changes</button>
+              <button id="reset-motivation-btn" type="button" onclick="resetMotivation()" class="hidden px-3.5 py-1.5 rounded-full text-xs font-medium bg-white/5 hover:bg-white/15 border border-vanilla/15 text-vanilla/80 transition-colors cursor-pointer">Reset</button>
+            </div>
+          </div>
+          <div id="motivation-view" class="space-y-5 text-vanilla/90 text-base sm:text-lg leading-[1.9]">
+            <p>Hey my kuchu puchu, stop looking in the mirror and calling yourself ugly right now. You are literally my favorite view in the entire universe, and I am so obsessed with you that I cannot even go an hour without thinking about your face, your voice, and your tiny habits.</p>
+            <p>If you feel sad or heavy today, come crawl into my arms mentally and stay there. I am clinging onto you so tight that no bad mood gets to keep you. You are never allowed to feel unwanted around me because my whole heart belongs to you, only you, always you.</p>
+            <p>Even on your messiest, sleepiest, most stressed out study days, you are still gorgeous to me. Keep going for your exams, babyy, and let me spoil you, kiss your forehead, and remind you every single day that you are my Vanilla and I am never letting go.</p>
+          </div>
+          <div id="motivation-editor-wrap" class="hidden space-y-3">
+            <p class="text-xs text-vanilla/60">Separate paragraphs with a blank line. Saved in this browser.</p>
+            <textarea id="motivation-textarea" rows="10" class="w-full rounded-2xl bg-black/40 border border-vanilla/20 p-4 text-sm sm:text-base text-vanilla leading-relaxed focus:outline-none focus:border-blush/70"></textarea>
+          </div>
+          <div class="pt-4 text-center">
+            <button type="button" onclick="switchPage('main')" class="px-7 py-3 rounded-full bg-blush/85 hover:bg-blush text-[#0d0a12] font-semibold text-sm transition-all cursor-pointer">Back to Our Surprise 🤍</button>
+          </div>
+        </div>
+      </section>
+
+      <footer class="w-full py-10 px-5 border-t border-vanilla/10 text-center">
+        <p class="font-serif italic text-lg sm:text-xl text-vanilla/80">Made with all my love for Vanilla 🤍 | Forever yours, Chocolate.</p>
+      </footer>
+
+    </div>
+  </main>
+
+  <!-- MUSIC TOGGLE -->
+  <button id="music-toggle-btn" type="button" onclick="toggleAmbientMusic()" aria-label="Toggle background music" class="fixed bottom-5 right-5 z-40 glass-card border border-blush/40 hover:border-blush/80 px-4 py-2.5 rounded-full flex items-center gap-2 text-xs sm:text-sm text-vanilla shadow-lg cursor-pointer transition-all">
+    <span id="music-icon">🎵</span>
+    <span id="music-label">Play Music</span>
+  </button>
+
+  <!-- SECRET MODAL -->
+  <div id="secret-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 sm:p-6 bg-black/80 backdrop-blur-md transition-opacity duration-300" onclick="closeSecretLetterOnBackdrop(event)">
+    <div id="secret-modal-content" class="letter-modal relative w-full max-w-xl max-h-[85vh] overflow-y-auto rounded-3xl p-7 sm:p-10 text-left transform transition-all duration-300 scale-95 opacity-0 space-y-5">
+      <button type="button" onclick="closeSecretLetter()" aria-label="Close secret letter" class="absolute top-4 right-4 w-9 h-9 rounded-full flex items-center justify-center text-vanilla/60 hover:text-vanilla hover:bg-vanilla/10 transition-colors cursor-pointer">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
+      </button>
+      <div class="text-4xl text-center">🤍</div>
+      <p class="text-sm sm:text-base text-vanilla/90 leading-relaxed">If I could give you one thing on your birthday, it would be the ability to see yourself through my eyes so you would finally know how deeply safe, cherished, and loved you are.</p>
+      <p class="text-sm sm:text-base text-vanilla/90 leading-relaxed">You are genuinely so hot and beautiful, and even if people are judging your looks right now, let them talk. You are focusing on your studies like a real baddie, and once you score amazing marks in Class 12th, everyone is going to shut up. You are going to glow up even more in college, and I only say all of this because I want you to become the absolute best version of yourself. Keep working hard for your exams so you can finally step out, build your own freedom, and leave all that negativity behind.</p>
+      <p class="text-sm sm:text-base text-vanilla/90 leading-relaxed">No matter how hard things get or who tries to stand in our way, I am not going anywhere. My hand is yours to hold through every storm, every quiet night, and every sunrise.</p>
+      <p class="text-sm sm:text-base text-vanilla/90 leading-relaxed">I promise you a lifetime of love, a warm home where you are always protected, a hundred trips across the world, and our sweet little caramel future waiting just ahead of us.</p>
+      <div class="text-center pt-2">
+        <button type="button" onclick="closeSecretLetter()" class="px-7 py-2.5 rounded-full bg-blush/20 hover:bg-blush/30 border border-blush/40 text-vanilla text-sm font-medium transition-colors cursor-pointer">Close 🤍</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PASSWORD MODAL -->
+  <div id="password-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 sm:p-6 bg-black/80 backdrop-blur-md transition-opacity duration-300" onclick="closePasswordModalOnBackdrop(event)">
+    <div id="password-modal-content" class="letter-modal relative w-full max-w-md rounded-3xl p-7 sm:p-9 text-center transform transition-all duration-300 scale-95 opacity-0">
+      <button type="button" onclick="closePasswordModal()" aria-label="Close password prompt" class="absolute top-4 right-4 w-9 h-9 rounded-full flex items-center justify-center text-vanilla/60 hover:text-vanilla hover:bg-vanilla/10 transition-colors">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
+      </button>
+      <div class="text-3xl mb-3">🔐🤍</div>
+      <h3 class="font-serif text-3xl font-semibold text-vanilla text-glow mb-2">One Little Secret First</h3>
+      <p id="password-date-note" class="text-sm text-vanilla/75 mb-6 leading-relaxed">This unlocks on December 28th 🤍 Enter the secret password to step inside:</p>
+      <form onsubmit="handlePasswordSubmit(event)" class="space-y-4">
+        <input id="password-input" type="password" autocomplete="off" placeholder="Type the password..." class="w-full px-5 py-3.5 rounded-full bg-white/5 border border-vanilla/20 text-vanilla placeholder-vanilla/40 text-center text-sm sm:text-base focus:outline-none focus:border-blush/70 focus:ring-2 focus:ring-blush/30 transition-all" />
+        <p id="password-error" class="hidden text-xs sm:text-sm text-blush">Wrong password, silly! Hint: what do I always tell you? 🤍</p>
+        <button type="submit" class="w-full py-3.5 rounded-full bg-gradient-to-r from-blush/80 to-caramel/80 hover:from-blush hover:to-caramel text-[#0d0a12] font-semibold text-sm sm:text-base transition-all shadow-[0_0_24px_rgba(244,167,185,0.28)] cursor-pointer">Unlock Our Story</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- OPEN WHEN MODAL -->
+  <div id="openwhen-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 sm:p-6 bg-black/80 backdrop-blur-md transition-opacity duration-300" onclick="if (event.target.id === 'openwhen-modal') closeOpenWhenModal()">
+    <div id="openwhen-modal-content" class="letter-modal relative w-full max-w-lg rounded-3xl p-7 sm:p-10 text-center transform transition-all duration-300 scale-95 opacity-0">
+      <button type="button" onclick="closeOpenWhenModal()" aria-label="Close letter" class="absolute top-4 right-4 w-9 h-9 rounded-full flex items-center justify-center text-vanilla/60 hover:text-vanilla hover:bg-vanilla/10 transition-colors cursor-pointer">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
+      </button>
+      <div id="ow-emoji" class="text-4xl mb-3">🤍</div>
+      <h3 id="ow-title" class="font-serif text-3xl sm:text-4xl font-semibold text-vanilla text-glow mb-4"></h3>
+      <p id="ow-body" class="text-sm sm:text-base text-vanilla/90 leading-relaxed whitespace-pre-line"></p>
+      <button type="button" onclick="closeOpenWhenModal()" class="mt-7 px-7 py-2.5 rounded-full bg-blush/20 hover:bg-blush/30 border border-blush/40 text-vanilla text-sm font-medium transition-colors cursor-pointer">Love u babyy 🤍</button>
+    </div>
+  </div>
+
+  <script>
+    function switchPage(page) {
+      const mainPage = document.getElementById('page-main');
+      const promisesPage = document.getElementById('page-promises');
+      const motivationPage = document.getElementById('page-motivation');
+      const navMain = document.getElementById('nav-main-btn');
+      const navPromises = document.getElementById('nav-promises-btn');
+      const navMotivation = document.getElementById('nav-motivation-btn');
+      mainPage.classList.add('hidden');
+      promisesPage.classList.add('hidden');
+      motivationPage.classList.add('hidden');
+      navMain.className = 'px-4 py-2 rounded-full text-xs sm:text-sm font-medium text-vanilla/85 hover:text-vanilla transition-all cursor-pointer';
+      navPromises.className = 'px-4 py-2 rounded-full text-xs sm:text-sm font-medium text-vanilla/85 hover:text-vanilla transition-all cursor-pointer';
+      navMotivation.className = 'px-4 py-2 rounded-full text-xs sm:text-sm font-medium text-vanilla/85 hover:text-vanilla transition-all cursor-pointer';
+      if (page === 'promises') {
+        promisesPage.classList.remove('hidden');
+        navPromises.className = 'px-4 py-2 rounded-full text-xs sm:text-sm font-semibold bg-blush/85 text-[#0d0a12] transition-all cursor-pointer';
+      } else if (page === 'motivation') {
+        motivationPage.classList.remove('hidden');
+        navMotivation.className = 'px-4 py-2 rounded-full text-xs sm:text-sm font-semibold bg-blush/85 text-[#0d0a12] transition-all cursor-pointer';
+      } else {
+        mainPage.classList.remove('hidden');
+        navMain.className = 'px-4 py-2 rounded-full text-xs sm:text-sm font-semibold bg-blush/85 text-[#0d0a12] transition-all cursor-pointer';
+        mainPage.querySelectorAll('.reveal').forEach((el) => observer.observe(el));
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    const MOTIVATION_KEY = 'vanilla_motivation_v1';
+    const DEFAULT_MOTIVATION = [
+      'Hey my kuchu puchu, stop looking in the mirror and calling yourself ugly right now. You are literally my favorite view in the entire universe, and I am so obsessed with you that I cannot even go an hour without thinking about your face, your voice, and your tiny habits.',
+      'If you feel sad or heavy today, come crawl into my arms mentally and stay there. I am clinging onto you so tight that no bad mood gets to keep you. You are never allowed to feel unwanted around me because my whole heart belongs to you, only you, always you.',
+      'Even on your messiest, sleepiest, most stressed out study days, you are still gorgeous to me. Keep going for your exams, babyy, and let me spoil you, kiss your forehead, and remind you every single day that you are my Vanilla and I am never letting go.'
+    ].join('\n\n');
+
+    function escapeDiaryHtml(str) {
+      return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    function renderMotivation(raw) {
+      const blocks = raw.split(/\n\s*\n/).map((b) => b.trim()).filter(Boolean);
+      document.getElementById('motivation-view').innerHTML = blocks.map((p) => `<p>${escapeDiaryHtml(p)}</p>`).join('');
+    }
+    (function initMotivation() {
+      const saved = localStorage.getItem(MOTIVATION_KEY);
+      if (saved && saved.trim()) {
+        renderMotivation(saved);
+        document.getElementById('motivation-save-status').textContent = 'Custom Saved';
+      }
+    })();
+
+    function toggleMotivationEditor() {
+      const view = document.getElementById('motivation-view');
+      const wrap = document.getElementById('motivation-editor-wrap');
+      const textarea = document.getElementById('motivation-textarea');
+      textarea.value = localStorage.getItem(MOTIVATION_KEY) || DEFAULT_MOTIVATION;
+      view.classList.add('hidden'); wrap.classList.remove('hidden');
+      document.getElementById('edit-motivation-btn').classList.add('hidden');
+      document.getElementById('save-motivation-btn').classList.remove('hidden');
+      document.getElementById('reset-motivation-btn').classList.remove('hidden');
+      document.getElementById('motivation-save-status').textContent = 'Editing Mode';
+    }
+    function saveMotivation() {
+      const text = document.getElementById('motivation-textarea').value.trim();
+      if (!text) return;
+      localStorage.setItem(MOTIVATION_KEY, text);
+      renderMotivation(text);
+      document.getElementById('motivation-editor-wrap').classList.add('hidden');
+      document.getElementById('motivation-view').classList.remove('hidden');
+      document.getElementById('save-motivation-btn').classList.add('hidden');
+      document.getElementById('reset-motivation-btn').classList.add('hidden');
+      document.getElementById('edit-motivation-btn').classList.remove('hidden');
+      document.getElementById('motivation-save-status').textContent = 'Saved Locally';
+    }
+    function resetMotivation() {
+      localStorage.removeItem(MOTIVATION_KEY);
+      renderMotivation(DEFAULT_MOTIVATION);
+      document.getElementById('motivation-editor-wrap').classList.add('hidden');
+      document.getElementById('motivation-view').classList.remove('hidden');
+      document.getElementById('save-motivation-btn').classList.add('hidden');
+      document.getElementById('reset-motivation-btn').classList.add('hidden');
+      document.getElementById('edit-motivation-btn').classList.remove('hidden');
+      document.getElementById('motivation-save-status').textContent = 'Reading Mode';
+    }
+
+    let selectedMood = '🥺 Missing you';
+    let diaryEntries = [{
+      id: 1, mood: '🥺 Missing you',
+      text: 'Sometimes everything feels so heavy and I just wish I could run to you right now.',
+      date: 'Dec 27, 2026',
+      replies: [{ author: 'Chocolate 🍫', text: 'I am right here babyy. I love uuuu so much.', date: 'Dec 27, 2026' }]
+    }];
+
+    function selectMood(btn, mood) {
+      selectedMood = mood;
+      document.querySelectorAll('.mood-btn').forEach((b) => {
+        b.className = 'mood-btn px-4 py-1.5 rounded-full text-xs sm:text-sm bg-white/5 border border-vanilla/15 text-vanilla/80 hover:border-blush/40 cursor-pointer transition-all';
+      });
+      btn.className = 'mood-btn px-4 py-1.5 rounded-full text-xs sm:text-sm bg-blush/25 border border-blush/60 text-vanilla cursor-pointer transition-all';
+    }
+    function renderDiaryEntries() {
+      const container = document.getElementById('diary-entries');
+      if (!container) return;
+      container.innerHTML = diaryEntries.map((entry) => {
+        const repliesHtml = entry.replies.map((r) => `
+          <div class="mt-4 ml-3 sm:ml-6 pl-4 border-l-2 border-caramel/60 bg-caramel/10 rounded-r-2xl p-3.5 text-left">
+            <div class="flex items-center justify-between text-xs text-caramel mb-1">
+              <span class="font-semibold">${escapeDiaryHtml(r.author)}</span>
+              <span class="text-vanilla/45">${escapeDiaryHtml(r.date)}</span>
+            </div>
+            <p class="text-sm text-vanilla/90 leading-relaxed">${escapeDiaryHtml(r.text)}</p>
+          </div>
+        `).join('');
+        return `
+          <div class="glass-card rounded-2xl p-5 sm:p-6 text-left">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <span class="px-3 py-1 rounded-full text-xs bg-blush/15 border border-blush/30 text-blush">${escapeDiaryHtml(entry.mood)}</span>
+              <span class="text-xs text-vanilla/45">${escapeDiaryHtml(entry.date)}</span>
+            </div>
+            <p class="text-sm sm:text-base text-vanilla/90 leading-relaxed whitespace-pre-line">${escapeDiaryHtml(entry.text)}</p>
+            ${repliesHtml}
+            <div class="mt-4 pt-3 border-t border-vanilla/10 flex flex-col sm:flex-row gap-2">
+              <input id="reply-input-${entry.id}" type="text" placeholder="Write a reply as Chocolate..." class="flex-1 px-4 py-2 rounded-full bg-black/30 border border-vanilla/15 text-xs sm:text-sm text-vanilla placeholder-vanilla/40 focus:outline-none focus:border-caramel/70" />
+              <button type="button" onclick="addDiaryReply(${entry.id})" class="px-5 py-2 rounded-full bg-caramel/30 hover:bg-caramel/50 border border-caramel/50 text-xs font-medium text-vanilla transition-colors cursor-pointer">Reply 🍫</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+    function addDiaryEntry() {
+      const input = document.getElementById('diary-input');
+      const text = input.value.trim();
+      if (!text) return;
+      const today = new Date().toLocaleDateString('en-IN', { month: 'short', day: 'numeric', year: 'numeric' });
+      diaryEntries.unshift({ id: Date.now(), mood: selectedMood, text, date: today, replies: [] });
+      input.value = ''; renderDiaryEntries();
+    }
+    function addDiaryReply(entryId) {
+      const input = document.getElementById(`reply-input-${entryId}`);
+      if (!input) return;
+      const text = input.value.trim();
+      if (!text) return;
+      const entry = diaryEntries.find((e) => e.id === entryId);
+      if (!entry) return;
+      const today = new Date().toLocaleDateString('en-IN', { month: 'short', day: 'numeric', year: 'numeric' });
+      entry.replies.push({ author: 'Chocolate 🍫', text, date: today });
+      renderDiaryEntries();
+    }
+    renderDiaryEntries();
+
+    function blowOutCandles(event) {
+      document.querySelectorAll('.candle-flame').forEach((f) => {
+        f.classList.remove('animate-pulse'); f.style.opacity = '0'; f.style.transform = 'scale(0.2)';
+      });
+      const rect = event.currentTarget.getBoundingClientRect();
+      createHeartBurst(rect.left + rect.width / 2, rect.top + 30);
+      document.getElementById('cake-wish-msg').classList.remove('hidden');
+      document.getElementById('relight-btn').classList.remove('hidden');
+    }
+    function relightCandles() {
+      document.querySelectorAll('.candle-flame').forEach((f) => {
+        f.classList.add('animate-pulse'); f.style.opacity = '1'; f.style.transform = 'scale(1)';
+      });
+      document.getElementById('cake-wish-msg').classList.add('hidden');
+      document.getElementById('relight-btn').classList.add('hidden');
+    }
+
+    const OPEN_WHEN_DATA = {
+      miss: { emoji: '🥺', title: 'When You Miss Me', body: 'Babbyy I miss uuuu too so muchhh right now!! Just close your eyes for a second and imagine me pulling you into the tightest hug ever.' },
+      sad: { emoji: '🤍', title: "When You're Sad", body: 'Hey hey babyy come here. Whatever is making you feel low today is temporary okay? I am always right here in your corner.' },
+      angry: { emoji: '😤', title: "When You're Angry At Me", body: 'Okay okayy my cute angry bird I am sorryy bbyy!! Give me a chance to make you smile again.' },
+      smile: { emoji: '😊', title: 'When You Need A Smile', body: 'Reminder that you are a real baddie who is going to crush Class 12th and glow up so hard in college!' },
+      anniversary: { emoji: '💍', title: 'On Our Anniversary', body: 'Look how far we have come babyy!! I love u more today than the day we started.' }
+    };
+    function openWhenLetter(key, event) {
+      const data = OPEN_WHEN_DATA[key];
+      if (!data) return;
+      document.getElementById('ow-emoji').textContent = data.emoji;
+      document.getElementById('ow-title').textContent = data.title;
+      document.getElementById('ow-body').textContent = data.body;
+      const modal = document.getElementById('openwhen-modal');
+      const content = document.getElementById('openwhen-modal-content');
+      modal.classList.remove('hidden'); modal.classList.add('flex');
+      requestAnimationFrame(() => { content.classList.remove('scale-95', 'opacity-0'); content.classList.add('scale-100', 'opacity-100'); });
+      if (event) { const rect = event.currentTarget.getBoundingClientRect(); createHeartBurst(rect.left + rect.width / 2, rect.top + rect.height / 2); }
+    }
+    function closeOpenWhenModal() {
+      const modal = document.getElementById('openwhen-modal');
+      const content = document.getElementById('openwhen-modal-content');
+      content.classList.remove('scale-100', 'opacity-100'); content.classList.add('scale-95', 'opacity-0');
+      setTimeout(() => { modal.classList.add('hidden'); modal.classList.remove('flex'); }, 240);
+    }
+
+    const FIFTY_REASONS = [
+      'Because you call me Chocolate and make even my worst days feel so warm babyy.',
+      'The way you laugh when you forget your own jokes halfway through.',
+      'How insanely hot and gorgeous you look even when you say you look messy.',
+      'Your strength when things get crazy.',
+      'Because you stayed loyal to us.',
+      'How seriously you are focusing on your Class 12th studies like a real baddie.',
+      'The cute way you pretend I am super annoying when you actually love it.',
+      'Our late night talks that I never ever want to end.',
+      'Because you trust me with your whole heart.',
+      'Your soft gentle voice that calms me down in two seconds.',
+      'Simply because you are my Vanilla and I love uuuu forever babyy.'
+    ];
+    let currentReasonIndex = 0;
+    function pullRandomReason() {
+      let next = Math.floor(Math.random() * FIFTY_REASONS.length);
+      if (next === currentReasonIndex) next = (next + 1) % FIFTY_REASONS.length;
+      currentReasonIndex = next;
+      document.getElementById('jar-note-number').textContent = `Note #${next + 1} of ${FIFTY_REASONS.length}`;
+      document.getElementById('jar-note-text').textContent = `"${FIFTY_REASONS[next]}"`;
+    }
+    function toggleAllReasons() {
+      const grid = document.getElementById('all-reasons-grid');
+      const btn = document.getElementById('toggle-all-reasons-btn');
+      if (grid.classList.contains('hidden')) {
+        if (!grid.innerHTML.trim()) {
+          grid.innerHTML = FIFTY_REASONS.map((r, i) => `
+            <div class="glass-card rounded-2xl p-5 text-left">
+              <span class="text-[11px] uppercase tracking-[0.2em] text-blush">#${i + 1}</span>
+              <p class="text-sm sm:text-base text-vanilla/90 mt-2 leading-relaxed">${r}</p>
+            </div>
+          `).join('');
+        }
+        grid.classList.remove('hidden'); btn.textContent = 'Hide All Notes';
+      } else {
+        grid.classList.add('hidden'); btn.textContent = 'Show All Notes';
+      }
+    }
+
+    const canvas = document.getElementById('star-canvas');
+    const ctx = canvas.getContext('2d');
+    let width = window.innerWidth, height = window.innerHeight, stars = [];
+    function initStars() {
+      stars = [];
+      const count = Math.min(Math.floor((width * height) / 6500), 180);
+      const colors = ['#fdf5e6', '#f4a8b8', '#ffffff', '#e8d5c4'];
+      for (let i = 0; i < count; i++) {
+        stars.push({
+          x: Math.random() * width, y: Math.random() * height,
+          radius: Math.random() * 1.4 + 0.3, alpha: Math.random() * 0.8 + 0.2,
+          speed: Math.random() * 0.008 + 0.002, direction: Math.random() > 0.5 ? 1 : -1,
+          color: colors[Math.floor(Math.random() * colors.length)],
+        });
+      }
+    }
+    function resizeCanvas() { width = canvas.width = window.innerWidth; height = canvas.height = window.innerHeight; initStars(); }
+    function animateSky() {
+      ctx.clearRect(0, 0, width, height);
+      for (const s of stars) {
+        s.alpha += s.speed * s.direction;
+        if (s.alpha >= 1) { s.alpha = 1; s.direction = -1; }
+        else if (s.alpha <= 0.18) { s.alpha = 0.18; s.direction = 1; }
+        ctx.beginPath(); ctx.arc(s.x, s.y, s.radius, 0, Math.PI * 2);
+        ctx.fillStyle = s.color; ctx.globalAlpha = s.alpha; ctx.fill();
+      }
+      ctx.globalAlpha = 1; requestAnimationFrame(animateSky);
+    }
+    window.addEventListener('resize', resizeCanvas); resizeCanvas(); animateSky();
+
+    function spawnFloatingHeart() {
+      const heart = document.createElement('div');
+      heart.className = 'floating-heart';
+      const symbols = ['🤍', '♥', '✦', '💗'];
+      heart.textContent = symbols[Math.floor(Math.random() * symbols.length)];
+      heart.style.left = `${Math.random() * 96 + 2}vw`;
+      heart.style.fontSize = `${Math.random() * 12 + 10}px`;
+      heart.style.color = Math.random() > 0.5 ? '#f4a8b8' : '#fdf5e6';
+      heart.style.setProperty('--drift', `${(Math.random() - 0.5) * 60}px`);
+      const duration = Math.random() * 8 + 10;
+      heart.style.animationDuration = `${duration}s`;
+      document.body.appendChild(heart);
+      setTimeout(() => heart.remove(), duration * 1000);
+    }
+    setInterval(spawnFloatingHeart, 2200);
+
+    const targetTime = new Date('2026-12-28T00:00:00+05:30').getTime();
+    let isUnlocked = false, celebrationTriggered = false, lockTapCount = 0, lockTapTimer = null;
+    function unlockWebsite(withCelebration = true) {
+      if (isUnlocked) return; isUnlocked = true;
+      const lockScreen = document.getElementById('lock-screen');
+      const mainContent = document.getElementById('main-content');
+      mainContent.classList.remove('hidden');
+      requestAnimationFrame(() => {
+        lockScreen.classList.add('opacity-0', 'scale-105', 'pointer-events-none');
+        mainContent.classList.remove('opacity-0'); mainContent.classList.add('opacity-100');
+      });
+      setTimeout(() => { lockScreen.classList.add('hidden'); }, 1050);
+      if (withCelebration && !celebrationTriggered) {
+        celebrationTriggered = true; createHeartBurst(window.innerWidth / 2, window.innerHeight / 2);
+      }
+    }
+    function handleLockTap(event) {
+      lockTapCount += 1; clearTimeout(lockTapTimer);
+      lockTapTimer = setTimeout(() => { lockTapCount = 0; }, 1800);
+      if (lockTapCount >= 5) {
+        lockTapCount = 0;
+        const rect = event.currentTarget.getBoundingClientRect();
+        createHeartBurst(rect.left + rect.width / 2, rect.top + rect.height / 2);
+        unlockWebsite(true);
+      }
+    }
+    function updateCountdown() {
+      const diff = targetTime - Date.now();
+      const grid = document.getElementById('countdown-grid');
+      const label = document.getElementById('countdown-label');
+      const celeb = document.getElementById('birthday-celebration');
+      if (diff <= 0) {
+        grid.classList.add('hidden'); label.classList.add('hidden'); celeb.classList.remove('hidden');
+        unlockWebsite(true); return;
+      }
+      const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+      const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
+      const minutes = Math.floor((diff / (1000 * 60)) % 60);
+      const seconds = Math.floor((diff / 1000) % 60);
+      const lockDaysBox = document.getElementById('lock-days-box');
+      if (days > 0) { lockDaysBox.classList.remove('hidden'); document.getElementById('lock-days').textContent = String(days).padStart(2, '0'); }
+      else { lockDaysBox.classList.add('hidden'); }
+      document.getElementById('lock-hours').textContent = String(hours).padStart(2, '0');
+      document.getElementById('lock-minutes').textContent = String(minutes).padStart(2, '0');
+      document.getElementById('lock-seconds').textContent = String(seconds).padStart(2, '0');
+      document.getElementById('cd-days').textContent = String(days).padStart(2, '0');
+      document.getElementById('cd-hours').textContent = String(hours).padStart(2, '0');
+      document.getElementById('cd-minutes').textContent = String(minutes).padStart(2, '0');
+      document.getElementById('cd-seconds').textContent = String(seconds).padStart(2, '0');
+    }
+    updateCountdown(); setInterval(updateCountdown, 1000);
+
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) { entry.target.classList.add('visible'); observer.unobserve(entry.target); }
+      });
+    }, { threshold: 0.14 });
+    document.querySelectorAll('.reveal').forEach((el) => observer.observe(el));
+
+    function previewPhoto(event, imgId, placeholderId) {
+      const file = event.target.files[0]; if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        const img = document.getElementById(imgId);
+        const placeholder = document.getElementById(placeholderId);
+        img.src = e.target.result; img.classList.remove('hidden'); placeholder.classList.add('hidden');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function createHeartBurst(x, y) {
+      const icons = ['🤍', '💗', '✨', '♥', '🌸'];
+      for (let i = 0; i < 22; i++) {
+        const el = document.createElement('span');
+        el.className = 'burst-particle';
+        el.textContent = icons[Math.floor(Math.random() * icons.length)];
+        el.style.left = `${x}px`; el.style.top = `${y}px`;
+        el.style.fontSize = `${Math.random() * 14 + 14}px`;
+        const angle = (Math.PI * 2 * i) / 22 + (Math.random() - 0.5) * 0.3;
+        const dist = Math.random() * 150 + 70;
+        el.style.setProperty('--tx', `${Math.cos(angle) * dist}px`);
+        el.style.setProperty('--ty', `${Math.sin(angle) * dist}px`);
+        el.style.setProperty('--rot', `${(Math.random() - 0.5) * 90}deg`);
+        document.body.appendChild(el);
+        setTimeout(() => el.remove(), 1250);
+      }
+    }
+
+    function openSecretLetter(event) {
+      const rect = event.currentTarget.getBoundingClientRect();
+      createHeartBurst(rect.left + rect.width / 2, rect.top + rect.height / 2);
+      const modal = document.getElementById('secret-modal');
+      const content = document.getElementById('secret-modal-content');
+      modal.classList.remove('hidden'); modal.classList.add('flex');
+      requestAnimationFrame(() => { content.classList.remove('scale-95', 'opacity-0'); content.classList.add('scale-100', 'opacity-100'); });
+    }
+    function closeSecretLetter() {
+      const modal = document.getElementById('secret-modal');
+      const content = document.getElementById('secret-modal-content');
+      content.classList.remove('scale-100', 'opacity-100'); content.classList.add('scale-95', 'opacity-0');
+      setTimeout(() => { modal.classList.add('hidden'); modal.classList.remove('flex'); }, 260);
+    }
+    function closeSecretLetterOnBackdrop(event) { if (event.target.id === 'secret-modal') closeSecretLetter(); }
+
+    const SECRET_PASSWORD = 'iloveubidya';
+    let isStoryUnlocked = false;
+    const STORY_STORAGE_KEY = 'vanilla_custom_story_v1';
+
+    function toggleStoryEditor() {
+      const view = document.getElementById('story-view');
+      const wrap = document.getElementById('story-editor-wrap');
+      const textarea = document.getElementById('story-textarea');
+      textarea.value = localStorage.getItem(STORY_STORAGE_KEY) || view.innerText.trim();
+      view.classList.add('hidden'); wrap.classList.remove('hidden');
+      document.getElementById('edit-story-btn').classList.add('hidden');
+      document.getElementById('save-story-btn').classList.remove('hidden');
+      document.getElementById('reset-story-btn').classList.remove('hidden');
+      document.getElementById('story-save-status').textContent = 'Editing Mode';
+    }
+    function saveEditedStory() {
+      const text = document.getElementById('story-textarea').value.trim();
+      if (!text) return;
+      localStorage.setItem(STORY_STORAGE_KEY, text);
+      document.getElementById('story-view').innerHTML = text.split(/\n\s*\n/).map((p) => `<p>${escapeDiaryHtml(p)}</p>`).join('');
+      document.getElementById('story-editor-wrap').classList.add('hidden');
+      document.getElementById('story-view').classList.remove('hidden');
+      document.getElementById('save-story-btn').classList.add('hidden');
+      document.getElementById('reset-story-btn').classList.add('hidden');
+      document.getElementById('edit-story-btn').classList.remove('hidden');
+      document.getElementById('story-save-status').textContent = 'Saved Locally';
+    }
+    function resetStoryToDefault() { localStorage.removeItem(STORY_STORAGE_KEY); location.reload(); }
+
+    function openPasswordModal() {
+      if (isStoryUnlocked) { document.getElementById('story').scrollIntoView({ behavior: 'smooth' }); return; }
+      const modal = document.getElementById('password-modal');
+      const content = document.getElementById('password-modal-content');
+      document.getElementById('password-error').classList.add('hidden');
+      document.getElementById('password-input').value = '';
+      modal.classList.remove('hidden'); modal.classList.add('flex');
+      requestAnimationFrame(() => {
+        content.classList.remove('scale-95', 'opacity-0'); content.classList.add('scale-100', 'opacity-100');
+        document.getElementById('password-input').focus();
+      });
+    }
+    function closePasswordModal() {
+      const modal = document.getElementById('password-modal');
+      const content = document.getElementById('password-modal-content');
+      content.classList.remove('scale-100', 'opacity-100'); content.classList.add('scale-95', 'opacity-0');
+      setTimeout(() => { modal.classList.add('hidden'); modal.classList.remove('flex'); }, 240);
+    }
+    function closePasswordModalOnBackdrop(event) { if (event.target.id === 'password-modal') closePasswordModal(); }
+    function handlePasswordSubmit(event) {
+      event.preventDefault();
+      const input = document.getElementById('password-input');
+      const error = document.getElementById('password-error');
+      if (input.value.trim().toLowerCase() === SECRET_PASSWORD) {
+        isStoryUnlocked = true; error.classList.add('hidden');
+        createHeartBurst(window.innerWidth / 2, window.innerHeight / 2);
+        closePasswordModal();
+        const unlockedDiv = document.getElementById('unlocked-content');
+        unlockedDiv.classList.remove('hidden');
+        unlockedDiv.querySelectorAll('.reveal').forEach((el) => observer.observe(el));
+        setTimeout(() => { document.getElementById('story').scrollIntoView({ behavior: 'smooth' }); }, 300);
+      } else {
+        error.classList.remove('hidden');
+        input.classList.remove('shake-input'); void input.offsetWidth;
+        input.classList.add('shake-input'); input.select();
+      }
+    }
+
+    let audioCtx = null, musicTimer = null, isPlayingMusic = false, musicPreset = 'dreamy', currentSongLabel = 'Play Music';
+    const PRESETS = {
+      dreamy: [220.0, 277.18, 329.63, 415.3, 329.63, 277.18],
+      lullaby: [261.63, 329.63, 392.0, 493.88, 523.25, 392.0]
+    };
+    function playAmbientChord(freq) {
+      if (!audioCtx) return;
+      const now = audioCtx.currentTime;
+      [freq, freq * 1.5].forEach((f, idx) => {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = idx === 0 ? 'sine' : 'triangle';
+        osc.frequency.setValueAtTime(f, now);
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.exponentialRampToValueAtTime(idx === 0 ? 0.032 : 0.012, now + 0.6);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 3.4);
+        osc.connect(gain); gain.connect(audioCtx.destination);
+        osc.start(now); osc.stop(now + 3.5);
+      });
+    }
+    function startMusicLoop() {
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContextClass) return;
+      if (!audioCtx) audioCtx = new AudioContextClass();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      clearInterval(musicTimer);
+      const notes = PRESETS[musicPreset] || PRESETS.dreamy;
+      let step = 0; playAmbientChord(notes[0]);
+      musicTimer = setInterval(() => { step = (step + 1) % notes.length; playAmbientChord(notes[step]); }, 2200);
+      isPlayingMusic = true;
+      document.getElementById('music-icon').textContent = '⏸️';
+      document.getElementById('music-label').textContent = `Pause (${currentSongLabel})`;
+    }
+    function setMusicPreset(preset, songTitle) {
+      musicPreset = preset; currentSongLabel = songTitle || 'Music'; startMusicLoop();
+    }
+    function toggleAmbientMusic() {
+      if (!isPlayingMusic) {
+        if (currentSongLabel === 'Play Music') currentSongLabel = 'Perfect';
+        startMusicLoop();
+      } else {
+        clearInterval(musicTimer); musicTimer = null; isPlayingMusic = false;
+        document.getElementById('music-icon').textContent = '🎵';
+        document.getElementById('music-label').textContent = 'Play Music';
+      }
+    }
+  </script>
+</body>
+</html>
